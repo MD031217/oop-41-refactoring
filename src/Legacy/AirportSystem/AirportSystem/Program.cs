@@ -10,333 +10,191 @@ namespace OOP41Itog.Legacy
         string ProcessEverything(string operation, string param1, string param2, int param3, double param4);
     }
 
-    // НЕДОСТАТОК 1: God Object (класс который делает всё)
-    // НЕДОСТАТОК 2: Нарушение инкапсуляции (public поля)
-    // НЕДОСТАТОК 3: Одержимость примитивами
-    public class AirportManager : IAirportManager
+    public class AirportService
     {
-        public List<string> airports;
-        public List<string> airlines;
-        public List<string> flights;
-        public List<string> passengers;
-        public List<string> crew;
-        public List<string> luggage;
-        public int totalRevenue;
-        public int totalPassengers;
-        public int totalFlights;
-        public bool isOperational;
-        public string currentStatus;
-        public DateTime lastUpdate;
-
-        public AirportManager()
+        public List<string> Airports { get; private set; } = new List<string>();
+        public List<string> Airlines { get; private set; } = new List<string>();
+        public string AddAirport(string code, string name)
         {
-            airports = new List<string>();
-            airlines = new List<string>();
-            flights = new List<string>();
-            passengers = new List<string>();
-            crew = new List<string>();
-            luggage = new List<string>();
-            totalRevenue = 0;
-            totalPassengers = 0;
-            totalFlights = 0;
-            isOperational = true;
-            currentStatus = "Active";
-            lastUpdate = DateTime.Now;
+            if (string.IsNullOrEmpty(code) || code.Length == 0)
+                return "Invalid airport name";
+            if (code.Length <= 3)
+                return "Airport code too short";
+            if (Airports.Contains(code))
+                return "Airport already exists";
+            Airports.Add(code);
+            return "Airport added: " + code;
         }
-
-        // НЕДОСТАТОК 4: Длинный метод - 150+ строк
-        // НЕДОСТАТОК 5: Условная сложность (вложенные if)
-        // НЕДОСТАТОК 6: Магические константы
-        // НЕДОСТАТОК 7: Повторяющийся код
-        // НЕДОСТАТОК 8: Смешение ответственностей
-        public string ProcessEverything(string operation, string param1, string param2, int param3, double param4)
+        public string AddAirline(string code)
         {
-            string result = "";
+            if (string.IsNullOrEmpty(code) || code.Length == 0)
+                return "Invalid airline name";
+            if (code.Length <= 3)
+                return "Airline code too short";
+            if (Airlines.Contains(code))
+                return "Airline already exists";
+            Airlines.Add(code);
+            return "Airline added: " + code;
+        }
+    }
+    public class FlightOperationsService
+    {
+        public List<string> Flights { get; private set; } = new List<string>();
+        public int TotalFlights { get; private set; }
+        public int TotalRevenue { get; private set; }
+        public string CreateFlight(string flightNumber, string destination, int capacity)
+        {
+            if (string.IsNullOrEmpty(flightNumber) || string.IsNullOrEmpty(destination) || capacity <= 0)
+                return "Invalid flight parameters";
+            string flightId = flightNumber + "-" + destination + "-" + capacity.ToString();
+            Flights.Add(flightId);
+            double basePrice = 150.50;
+            double taxRate = 0.18;
+            double fuelSurcharge = 45.75;
+            double serviceFee = 12.00;
+            double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
+            TotalRevenue += (int)totalPrice;
+            TotalFlights++;
+            return "Flight created: " + flightId + ", Price: " + totalPrice.ToString("F2");
+        }
+    }
+    public class PassengerService
+    {
+        public List<string> Passengers { get; private set; } = new List<string>();
+        public int TotalPassengers { get; private set; }
+        public string AddPassenger(string name, string passport, int flightId)
+        {
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(passport) || flightId <= 0)
+                return "Invalid passenger data";
 
-            if (operation == "addAirport")
-            {
-                // Дублирование валидации
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airports.Contains(param1))
-                        {
-                            airports.Add(param1);
-                            result = "Airport added: " + param1;
-                            totalFlights++; // Ошибка: должно быть airports.Count
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airport already exists";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airport code too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airport name";
-                }
-            }
-            else if (operation == "addAirline")
-            {
-                // Дублирование той же валидации
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airlines.Contains(param1))
-                        {
-                            airlines.Add(param1);
-                            result = "Airline added: " + param1;
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airline already exists";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airline code too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airline name";
-                }
-            }
-            else if (operation == "createFlight")
-            {
-                // НЕДОСТАТОК 9: Цепочки сообщений
-                if (param1 != null && param2 != null && param3 > 0)
-                {
-                    string flightId = param1 + "-" + param2 + "-" + param3.ToString();
-                    flights.Add(flightId);
+            string passengerRecord = name + "|" + passport + "|" + flightId.ToString();
+            Passengers.Add(passengerRecord);
+            TotalPassengers++;
 
-                    // Магические константы
-                    double basePrice = 150.50;
-                    double taxRate = 0.18;
-                    double fuelSurcharge = 45.75;
-                    double serviceFee = 12.00;
-                    double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
-                    totalRevenue += (int)totalPrice;
-                    totalFlights++;
-                    result = "Flight created: " + flightId + ", Price: " + totalPrice.ToString("F2");
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid flight parameters";
-                }
-            }
-            else if (operation == "addPassenger")
-            {
-                if (param1 != null && param2 != null && param3 > 0)
-                {
-                    // НЕДОСТАТОК 10: Нечитаемый код
-                    string p = param1 + "|" + param2 + "|" + param3.ToString();
-                    passengers.Add(p);
-                    totalPassengers++;
+            string tempTicket = DateTime.Now.Ticks.ToString();
+            return "Passenger added: " + name + ", Ticket: " + tempTicket;
+        }
+    }
 
-                    // Дублирование расчета цены
-                    double basePrice = 150.50;
-                    double taxRate = 0.18;
-                    double fuelSurcharge = 45.75;
-                    double serviceFee = 12.00;
-                    double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
+    public class LuggageService
+    {
+        public List<string> Luggage { get; private set; } = new List<string>();
+        public string ProcessLuggage(string passengerId, string type, double weight)
+        {
+            if (string.IsNullOrEmpty(passengerId) || weight <= 0)
+                return "Invalid luggage data";
+            bool isOverweight = weight > 23.0;
+            bool isFragile = type == "fragile";
+            bool isSpecial = type == "special";
+            double fee = 0;
+            if (isOverweight) fee += (weight - 23.0) * 10.0;
+            if (isFragile) fee += 50.0;
+            if (isSpecial) fee += 100.0;
 
-                    // НЕДОСТАТОК 11: Временное поле
-                    string tempTicket = DateTime.Now.Ticks.ToString();
-                    result = "Passenger added: " + param1 + ", Ticket: " + tempTicket;
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid passenger data";
-                }
-            }
-            else if (operation == "processLuggage")
+            string luggageId = passengerId + "-" + Luggage.Count.ToString();
+            Luggage.Add(luggageId + ":" + weight.ToString() + ":" + fee.ToString());
+            return "Luggage processed: " + luggageId + ", Fee: " + fee.ToString("F2");
+        }
+    }
+    public class SecurityService
+    {
+        public string PerformSecurityCheck(List<string> passengers, List<string> luggage)
+        {
+            bool allClear = true;
+            foreach (var passenger in passengers)
             {
-                if (param1 != null && param4 > 0)
+                string[] parts = passenger.Split('|');
+                if (parts.Length >= 3)
                 {
-                    // НЕДОСТАТОК 12: Ленивый класс (вложенная логика)
-                    bool isOverweight = param4 > 23.0;
-                    bool isFragile = param2 == "fragile";
-                    bool isSpecial = param2 == "special";
-                    double fee = 0;
-                    if (isOverweight)
+                    foreach (var lugg in luggage)
                     {
-                        fee += (param4 - 23.0) * 10.0; // Магическая константа
-                    }
-                    if (isFragile)
-                    {
-                        fee += 50.0; // Магическая константа
-                    }
-                    if (isSpecial)
-                    {
-                        fee += 100.0; // Магическая константа
-                    }
-                    string luggageId = param1 + "-" + luggage.Count.ToString();
-                    luggage.Add(luggageId + ":" + param4.ToString() + ":" + fee.ToString());
-                    result = "Luggage processed: " + luggageId + ", Fee: " + fee.ToString("F2");
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid luggage data";
-                }
-            }
-            else if (operation == "securityCheck")
-            {
-                // НЕДОСТАТОК 13: Большой метод с вложенными циклами
-                bool allClear = true;
-                for (int i = 0; i < passengers.Count; i++)
-                {
-                    string passenger = passengers[i];
-                    string[] parts = passenger.Split('|');
-                    if (parts.Length >= 3)
-                    {
-                        // НЕДОСТАТОК 14: Неэффективный алгоритм
-                        for (int j = 0; j < luggage.Count; j++)
+                        if (lugg.StartsWith(parts[0]))
                         {
-                            string lugg = luggage[j];
-                            if (lugg.StartsWith(parts[0]))
+                            if (parts[0].Contains("BAD"))
                             {
-                                // Проверка безопасности (упрощенная)
-                                if (parts[0].Contains("BAD"))
-                                {
-                                    allClear = false;
-                                    result = "Security threat detected!";
-                                    break;
-                                }
+                                allClear = false;
+                                return "Security threat detected!";
                             }
                         }
                     }
                 }
-                if (allClear)
-                {
-                    result = "Security check passed";
-                }
-                lastUpdate = DateTime.Now;
             }
-            else if (operation == "generateReport")
-            {
-                // НЕДОСТАТОК 15: Смешение UI и бизнес-логики
-                Console.WriteLine("=== AIRPORT REPORT ===");
-                Console.WriteLine("Total Airports: " + airports.Count);
-                Console.WriteLine("Total Airlines: " + airlines.Count);
-                Console.WriteLine("Total Flights: " + totalFlights);
-                Console.WriteLine("Total Passengers: " + totalPassengers);
-                Console.WriteLine("Total Revenue: " + totalRevenue);
-                Console.WriteLine("Last Update: " + lastUpdate);
-                Console.WriteLine("=====================");
-                result = "Report generated";
-            }
-            else
-            {
-                result = "Unknown operation";
-            }
+            return allClear ? "Security check passed" : "";
+        }
+    }
+    public class ReportService
+    {
+        public string GenerateReport(List<string> airports, List<string> airlines,
+                                      int totalFlights, int totalPassengers,
+                                      int totalRevenue, DateTime lastUpdate)
+        {
+            Console.WriteLine("Total Airports: " + airports.Count);
+            Console.WriteLine("Total Airlines: " + airlines.Count);
+            Console.WriteLine("Total Flights: " + totalFlights);
+            Console.WriteLine("Total Passengers: " + totalPassengers);
+            Console.WriteLine("Total Revenue: " + totalRevenue);
+            Console.WriteLine("Last Update: " + lastUpdate);
+            return "Report generated";
+        }
+    }
+    public class AirportManager : IAirportManager
+    {
+        private readonly AirportService _airportService = new AirportService();
+        private readonly FlightOperationsService _flightService = new FlightOperationsService();
+        private readonly PassengerService _passengerService = new PassengerService();
+        private readonly LuggageService _luggageService = new LuggageService();
+        private readonly SecurityService _securityService = new SecurityService();
+        private readonly ReportService _reportService = new ReportService();
+        public List<string> airports => _airportService.Airports;
+        public List<string> airlines => _airportService.Airlines;
+        public List<string> flights => _flightService.Flights;
+        public List<string> passengers => _passengerService.Passengers;
+        public List<string> crew => new List<string>();
+        public List<string> luggage => _luggageService.Luggage;
+        public int totalRevenue => _flightService.TotalRevenue;
+        public int totalPassengers => _passengerService.TotalPassengers;
+        public int totalFlights => _flightService.TotalFlights;
+        public bool isOperational = true;
+        public string currentStatus = "Active";
+        public DateTime lastUpdate = DateTime.Now;
 
+        public AirportManager()
+        {
+        }
+
+        public string ProcessEverything(string operation, string param1, string param2, int param3, double param4)
+        {
+            string result;
+            switch (operation)
+            {
+                case "addAirport":
+                    result = _airportService.AddAirport(param1, param2);
+                    break;
+                case "addAirline":
+                    result = _airportService.AddAirline(param1);
+                    break;
+                case "createFlight":
+                    result = _flightService.CreateFlight(param1, param2, param3);
+                    break;
+                case "addPassenger":
+                    result = _passengerService.AddPassenger(param1, param2, param3);
+                    break;
+                case "processLuggage":
+                    result = _luggageService.ProcessLuggage(param1, param2, param4);
+                    break;
+                case "securityCheck":
+                    result = _securityService.PerformSecurityCheck(passengers, luggage);
+                    break;
+                case "generateReport":
+                    result = _reportService.GenerateReport(airports, airlines, totalFlights,
+                                                            totalPassengers, totalRevenue, lastUpdate);
+                    break;
+                default:
+                    result = "Unknown operation";
+                    break;
+            }
+            lastUpdate = DateTime.Now;
             return result;
-        }
-
-        // НЕДОСТАТОК 16: Дублирование метода (почти идентичный)
-        public string ProcessEverythingV2(string operation, string param1, string param2, int param3, double param4)
-        {
-            // Копия предыдущего метода с небольшими изменениями
-            string result = "";
-            if (operation == "addAirport")
-            {
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airports.Contains(param1))
-                        {
-                            airports.Add(param1);
-                            result = "Airport added successfully: " + param1;
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airport already exists in system";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airport code is too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airport name provided";
-                }
-            }
-            //остальные операции скопированы
-            return result;
-        }
-
-        // НЕДОСТАТОК 17: Некорректные наименования
-        public void DoStuff(int x, string y, double z)
-        {
-            if (x > 0)
-            {
-                if (y != null)
-                {
-                    if (z > 0.0)
-                    {
-                        // Какая-то логика
-                        Console.WriteLine("Processing: " + x + ", " + y + ", " + z);
-                    }
-                }
-            }
-        }
-
-        // НЕДОСТАТОК 18: Мертвый код
-        public void UnusedMethod()
-        {
-            int temp = 0;
-            for (int i = 0; i < 100; i++)
-            {
-                temp += i;
-            }
-        }
-
-        // НЕДОСТАТОК 19: Теоретическая общность (ненужная абстракция)
-        public interface IProcessable
-        {
-            void Process();
-            void Validate();
-            void Execute();
-            void Finalize();
-            void Cleanup();
-        }
-
-        public class DummyProcessor : IProcessable
-        {
-            public void Process() { }
-            public void Validate() { }
-            public void Execute() { }
-            public void Finalize() { }
-            public void Cleanup() { }
-        }
-
-        // НЕДОСТАТОК 20: Неправильная обработка исключений
-        public void RiskyOperation()
-        {
-            try
-            {
-                int result = 0;
-            }
-            catch (Exception)
-            {
-                // Пустой catch - проглатываем исключение
-            }
         }
     }
 

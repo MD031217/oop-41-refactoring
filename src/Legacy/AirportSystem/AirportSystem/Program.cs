@@ -526,32 +526,27 @@ namespace OOP41Itog.Legacy
             if (Crew == null) Crew = new List<string>();
             Crew.Add(crewMember);
         }
-    }
 
-    // НЕДОСТАТОК 24: Завистливые функции
-    public class FlightReporter
-    {
-        public string GenerateDetailedReport(Flight flight)
+        public string GenerateDetailedReport()
         {
-            // Класс знает слишком много о внутренностях Flight
             string report = "";
-            report += "Flight: " + flight.FlightNumber + "\n";
-            report += "Destination: " + flight.Destination + "\n";
-            report += "Departure: " + flight.DepartureTime + "\n";
-            report += "Arrival: " + flight.ArrivalTime + "\n";
-            report += "Passengers: " + flight.PassengerCount + "\n";
-            report += "Revenue: " + flight.TotalRevenue + "\n";
-            report += "Status: " + flight.Status + "\n";
-            if (flight.IsDelayed)
+            report += "Flight: " + FlightNumber + "\n";
+            report += "Destination: " + Destination + "\n";
+            report += "Departure: " + DepartureTime + "\n";
+            report += "Arrival: " + ArrivalTime + "\n";
+            report += "Passengers: " + PassengerCount + "\n";
+            report += "Revenue: " + TotalRevenue + "\n";
+            report += "Status: " + Status + "\n";
+            if (IsDelayed)
             {
-                report += "DELAYED: " + flight.DelayReason + " (" + flight.DelayMinutes + " min)\n";
+                report += "DELAYED: " + DelayReason + " (" + DelayMinutes + " min)\n";
             }
-            report += "Gate: " + flight.Gate + "\n";
-            report += "Terminal: " + flight.Terminal + "\n";
-            if (flight.Passengers != null)
+            report += "Gate: " + Gate + "\n";
+            report += "Terminal: " + Terminal + "\n";
+            if (Passengers != null)
             {
                 report += "Passenger List:\n";
-                foreach (var p in flight.Passengers)
+                foreach (var p in Passengers)
                 {
                     report += "  - " + p + "\n";
                 }

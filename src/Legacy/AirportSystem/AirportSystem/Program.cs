@@ -560,43 +560,44 @@ namespace OOP41Itog.Legacy
         }
     }
 
-    // НЕДОСТАТОК 25: Группы данных
+    public class BookingRequest
+    {
+        public string PassengerName { get; set; }
+        public string PassportNumber { get; set; }
+        public string FlightNumber { get; set; }
+        public string SeatClass { get; set; }
+        public int LuggageCount { get; set; }
+        public double TotalWeight { get; set; }
+        public bool HasSpecialNeeds { get; set; }
+        public string ContactEmail { get; set; }
+        public string ContactPhone { get; set; }
+    }
+
+    // РЕФАКТОРИНГ: Использование BookingRequest вместо 9 параметров
     public class BookingSystem
     {
-        // Одна и та же группа параметров передается везде
-        public bool CreateBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool CreateBooking(BookingRequest request)
         {
-            // Валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking created for: " + passengerName);
+            if (string.IsNullOrEmpty(request.PassengerName)) return false;
+            if (string.IsNullOrEmpty(request.PassportNumber)) return false;
+            if (string.IsNullOrEmpty(request.FlightNumber)) return false;
+            Console.WriteLine("Booking created for: " + request.PassengerName);
             return true;
         }
-
-        public bool UpdateBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool UpdateBooking(BookingRequest request)
         {
-            // Та же валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking updated for: " + passengerName);
+            if (string.IsNullOrEmpty(request.PassengerName)) return false;
+            if (string.IsNullOrEmpty(request.PassportNumber)) return false;
+            if (string.IsNullOrEmpty(request.FlightNumber)) return false;
+            Console.WriteLine("Booking updated for: " + request.PassengerName);
             return true;
         }
-
-        public bool CancelBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool CancelBooking(BookingRequest request)
         {
-            // Та же валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking cancelled for: " + passengerName);
+            if (string.IsNullOrEmpty(request.PassengerName)) return false;
+            if (string.IsNullOrEmpty(request.PassportNumber)) return false;
+            if (string.IsNullOrEmpty(request.FlightNumber)) return false;
+            Console.WriteLine("Booking cancelled for: " + request.PassengerName);
             return true;
         }
     }

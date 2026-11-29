@@ -466,23 +466,12 @@ namespace OOP41Itog.Legacy
         }
     }
 
-    // НЕДОСТАТОК 23: Расходящиеся модификации
-    public class Flight
+    public class FlightSchedule
     {
-        public string FlightNumber;
-        public string Destination;
-        public DateTime DepartureTime;
-        public DateTime ArrivalTime;
-        public int PassengerCount;
-        public double TotalRevenue;
-        public string Status;
-        public bool IsDelayed;
-        public string DelayReason;
-        public int DelayMinutes;
-        public string Gate;
-        public string Terminal;
-        public List<string> Crew;
-        public List<string> Passengers;
+        public DateTime DepartureTime { get; set; }
+        public DateTime ArrivalTime { get; set; }
+        public string Gate { get; set; }
+        public string Terminal { get; set; }
         public void UpdateDepartureTime(DateTime newTime)
         {
             DepartureTime = newTime;
@@ -493,38 +482,144 @@ namespace OOP41Itog.Legacy
             ArrivalTime = newTime;
         }
 
+        public override string ToString()
+        {
+            return $"Отправление: {DepartureTime}, Прибытие: {ArrivalTime}, Выход: {Gate}, Терминал: {Terminal}";
+        }
+    }
+
+    public class FlightStatus
+    {
+        public string Status { get; set; }
+        public bool IsDelayed { get; set; }
+        public string DelayReason { get; set; }
+        public int DelayMinutes { get; set; }
+
         public void SetStatus(string newStatus)
         {
             Status = newStatus;
         }
 
-        public void SetDelay(bool isDelayed, string reason, int minutes)
+        public void SetDelay(string reason, int minutes)
         {
-            IsDelayed = isDelayed;
+            IsDelayed = true;
             DelayReason = reason;
             DelayMinutes = minutes;
         }
 
+        public override string ToString()
+        {
+            string result = Status;
+            if (IsDelayed)
+                result += $" (Задержка: {DelayReason}, {DelayMinutes} мин)";
+            return result;
+        }
+    }
+
+    public class PassengerManifest
+    {
+        public List<string> Passengers { get; set; } = new List<string>();
+        public List<string> Crew { get; set; } = new List<string>();
+        public int PassengerCount { get; private set; }
         public void AddPassenger(string passenger)
         {
-            if (Passengers == null) Passengers = new List<string>();
             Passengers.Add(passenger);
             PassengerCount++;
         }
-
         public void RemovePassenger(string passenger)
         {
-            if (Passengers != null && Passengers.Contains(passenger))
-            {
-                Passengers.Remove(passenger);
+            if (Passengers.Remove(passenger))
                 PassengerCount--;
-            }
         }
 
         public void AddCrew(string crewMember)
         {
-            if (Crew == null) Crew = new List<string>();
             Crew.Add(crewMember);
+        }
+
+        public override string ToString()
+        {
+            return $"Пассажиров: {PassengerCount}, Экипаж: {Crew.Count}";
+        }
+    }
+    public class Flight
+    {
+        public string FlightNumber { get; set; }
+        public string Destination { get; set; }
+        public double TotalRevenue { get; set; }
+        public FlightSchedule Schedule { get; set; } = new FlightSchedule();
+        public FlightStatus Status { get; set; } = new FlightStatus();
+        public PassengerManifest Manifest { get; set; } = new PassengerManifest();
+        public DateTime DepartureTime
+        {
+            get => Schedule.DepartureTime;
+            set => Schedule.DepartureTime = value;
+        }
+
+        public DateTime ArrivalTime
+        {
+            get => Schedule.ArrivalTime;
+            set => Schedule.ArrivalTime = value;
+        }
+
+        public int PassengerCount => Manifest.PassengerCount;
+        public List<string> Passengers => Manifest.Passengers;
+        public List<string> Crew => Manifest.Crew;
+        public string Gate
+        {
+            get => Schedule.Gate;
+            set => Schedule.Gate = value;
+        }
+        public string Terminal
+        {
+            get => Schedule.Terminal;
+            set => Schedule.Terminal = value;
+        }
+        public bool IsDelayed => Status.IsDelayed;
+        public string DelayReason => Status.DelayReason;
+        public int DelayMinutes => Status.DelayMinutes;
+
+        public void UpdateDepartureTime(DateTime newTime) => Schedule.UpdateDepartureTime(newTime);
+        public void UpdateArrivalTime(DateTime newTime) => Schedule.UpdateArrivalTime(newTime);
+        public void SetStatus(string newStatus) => Status.SetStatus(newStatus);
+        public void SetDelay(bool isDelayed, string reason, int minutes)
+        {
+            Status.IsDelayed = isDelayed;
+            Status.DelayReason = reason;
+            Status.DelayMinutes = minutes;
+        }
+        public void AddPassenger(string passenger) => Manifest.AddPassenger(passenger);
+        public void RemovePassenger(string passenger) => Manifest.RemovePassenger(passenger);
+        public void AddCrew(string crewMember) => Manifest.AddCrew(crewMember);
+        public string GenerateDetailedReport()
+        {
+            string report = "";
+            report += "Flight: " + FlightNumber + "\n";
+            report += "Destination: " + Destination + "\n";
+            report += "Departure: " + Schedule.DepartureTime + "\n";
+            report += "Arrival: " + Schedule.ArrivalTime + "\n";
+            report += "Passengers: " + Manifest.PassengerCount + "\n";
+            report += "Revenue: " + TotalRevenue + "\n";
+            report += "Status: " + Status.Status + "\n";
+            if (Status.IsDelayed)
+            {
+                report += "DELAYED: " + Status.DelayReason + " (" + Status.DelayMinutes + " min)\n";
+            }
+            report += "Gate: " + Schedule.Gate + "\n";
+            report += "Terminal: " + Schedule.Terminal + "\n";
+            if (Manifest.Passengers != null)
+            {
+                report += "Passenger List:\n";
+                foreach (var p in Manifest.Passengers)
+                {
+                    report += "  - " + p + "\n";
+                }
+            }
+            return report;
+        }
+        public override string ToString()
+        {
+            return $"Рейс {FlightNumber} в {Destination}: {Schedule}, {Status}, {Manifest}";
         }
     }
 

@@ -399,49 +399,39 @@ namespace OOP41Itog.Legacy
         }
     }
 
-    // НЕДОСТАТОК 21: Параллельные иерархии наследования
-    public abstract class Vehicle
+    public interface IVehicle
     {
-        public string Model;
-        public int Capacity;
+        string Model { get; set; }
+        int Capacity { get; set; }
+        bool IsValid();
     }
-
-    public class PassengerVehicle : Vehicle
+    public class PassengerAircraft : IVehicle
     {
-        public int SeatCount;
-    }
-
-    public class CargoVehicle : Vehicle
-    {
-        public double MaxWeight;
-    }
-
-    public abstract class VehicleValidator
-    {
-        public abstract bool Validate(Vehicle vehicle);
-    }
-
-    public class PassengerVehicleValidator : VehicleValidator
-    {
-        public override bool Validate(Vehicle vehicle)
+        public string Model { get; set; }
+        public int Capacity { get; set; }
+        public int SeatCount { get; set; }
+        public bool IsValid()
         {
-            if (vehicle is PassengerVehicle pv)
-            {
-                return pv.SeatCount > 0;
-            }
-            return false;
+            return SeatCount > 0 && Capacity > 0 && !string.IsNullOrEmpty(Model);
+        }
+        public override string ToString()
+        {
+            return $"Пассажирский {Model}: {SeatCount} мест, вместимость {Capacity}";
         }
     }
 
-    public class CargoVehicleValidator : VehicleValidator
+    public class CargoAircraft : IVehicle
     {
-        public override bool Validate(Vehicle vehicle)
+        public string Model { get; set; }
+        public int Capacity { get; set; }
+        public double MaxWeight { get; set; }
+        public bool IsValid()
         {
-            if (vehicle is CargoVehicle cv)
-            {
-                return cv.MaxWeight > 0;
-            }
-            return false;
+            return MaxWeight > 0 && Capacity > 0 && !string.IsNullOrEmpty(Model);
+        }
+        public override string ToString()
+        {
+            return $"Грузовой {Model}: макс. вес {MaxWeight}т, вместимость {Capacity}";
         }
     }
 

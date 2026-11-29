@@ -445,7 +445,6 @@ namespace OOP41Itog.Legacy
         }
     }
 
-    // НЕДОСТАТОК 22: Посредник
     public class FlightService
     {
         private readonly IAirportManager _manager;
@@ -457,11 +456,27 @@ namespace OOP41Itog.Legacy
 
         public string AddFlight(string flightNumber, string destination, int capacity)
         {
+            if (string.IsNullOrEmpty(flightNumber))
+                return "Ошибка: номер рейса не может быть пустым";
+            if (string.IsNullOrEmpty(destination))
+                return "Ошибка: направление не может быть пустым";
+            if (capacity <= 0)
+                return "Ошибка: вместимость должна быть больше нуля";
+            if (capacity > 500)
+                return "Ошибка: вместимость не может превышать 500 пассажиров";
             return _manager.ProcessEverything("createFlight", flightNumber, destination, capacity, 0);
         }
 
         public string AddPassenger(string name, string passport, int flightId)
         {
+            if (string.IsNullOrEmpty(name))
+                return "Ошибка: имя пассажира не может быть пустым";
+            if (string.IsNullOrEmpty(passport))
+                return "Ошибка: номер паспорта не может быть пустым";
+            if (passport.Length < 6)
+                return "Ошибка: номер паспорта должен содержать минимум 6 символов";
+            if (flightId <= 0)
+                return "Ошибка: идентификатор рейса должен быть положительным";
             return _manager.ProcessEverything("addPassenger", name, passport, flightId, 0);
         }
     }

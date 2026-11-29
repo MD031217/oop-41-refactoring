@@ -8,7 +8,7 @@ namespace OOP41Itog.Tests
     public class CheckedLuggageMagicNumbersTests
     {
         // ТЕСТ 1: Покрывает магическое число 23.0 (лимит веса)
-        // Проблема: в коде написано "if (Weight > 23.0)" - непонятно, откуда 23.0
+        //В коде написано "if (Weight > 23.0)" - непонятно, откуда 23.0
         [Fact]
         public void CalculateFee_MagicNumber_23kgLimit_NoSurcharge()
         {
@@ -24,7 +24,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 2: Покрывает магическое число 10.0 (ставка за перевес)
-        // Проблема: в коде написано "(Weight - 23.0) * 10.0" - непонятно, откуда 10.0
+        //В коде написано "(Weight - 23.0) * 10.0" - непонятно, откуда 10.0
         [Fact]
         public void CalculateFee_MagicNumber_10perKg_OverweightSurcharge()
         {
@@ -40,7 +40,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 3: Покрывает магическое число 50.0 (доплата за хрупкость)
-        // Проблема: в коде написано "if (IsFragile) fee += 50.0" - непонятно, откуда 50.0
+        //В коде написано "if (IsFragile) fee += 50.0" - непонятно, откуда 50.0
         [Fact]
         public void CalculateFee_MagicNumber_50fragile_HandlingFee()
         {
@@ -56,7 +56,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 4: Покрывает магическое число 100.0 (доплата за спецобработку)
-        // Проблема: в коде написано "if (NeedsSpecialHandling) fee += 100.0" - непонятно, откуда 100.0
+        //В коде написано "if (NeedsSpecialHandling) fee += 100.0" - непонятно, откуда 100.0
         [Fact]
         public void CalculateFee_MagicNumber_100special_HandlingFee()
         {
@@ -72,7 +72,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 5: Покрывает комбинацию всех магических чисел
-        // Проблема: все 4 магических числа (23.0, 10.0, 50.0, 100.0) работают вместе
+        //Все 4 магических числа (23.0, 10.0, 50.0, 100.0) работают вместе
         [Fact]
         public void CalculateFee_AllMagicNumbers_CombinedFees()
         {
@@ -88,7 +88,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 6: Покрывает граничное значение магического числа 23.0
-        // Проблема: на границе магического числа часто бывают баги (> vs >=)
+        //На границе магического числа часто бывают баги (> или >=)
         [Fact]
         public void CalculateFee_BoundaryMagicNumber_23kg_SmallSurcharge()
         {
@@ -104,7 +104,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 7: Покрывает магическое число в HandlingFee
-        // Проблема: базовый сбор тоже может быть магическим числом
+        //Базовый сбор тоже может быть магическим числом
         [Fact]
         public void CalculateFee_MagicNumber_HandlingFee_Included()
         {
@@ -120,7 +120,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 8: Покрывает отсутствие магических чисел при стандартном весе
-        // Проблема: даже когда доплаты нет, магические числа всё равно присутствуют в коде
+        //Даже когда доплаты нет, магические числа всё равно присутствуют в коде
         [Fact]
         public void CalculateFee_NoMagicNumbersTriggered_StandardWeight()
         {
@@ -139,7 +139,7 @@ namespace OOP41Itog.Tests
     public class AirportManagerGodObjectTests
     {
         // ТЕСТ 9: Покрывает ответственность за аэропорты в God Object
-        // Проблема: AirportManager управляет аэропортами, хотя должен быть отдельный класс
+        //AirportManager управляет аэропортами, хотя должен быть отдельный класс
         [Fact]
         public void ProcessEverything_GodObject_AddAirportResponsibility()
         {
@@ -150,7 +150,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 10: Покрывает ответственность за валидацию в God Object
-        // Проблема: валидация размазана по всему большому классу
+        //Валидация размазана по всему большому классу
         [Fact]
         public void ProcessEverything_GodObject_ValidationResponsibility()
         {
@@ -161,7 +161,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 11: Покрывает ответственность за рейсы в God Object
-        // Проблема: AirportManager управляет рейсами, хотя это отдельная сущность
+        //AirportManager управляет рейсами, хотя это отдельная сущность
         [Fact]
         public void ProcessEverything_GodObject_CreateFlightResponsibility()
         {
@@ -173,7 +173,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 12: Покрывает ответственность за пассажиров в God Object
-        // Проблема: AirportManager управляет пассажирами, хотя должен быть отдельный класс
+        //AirportManager управляет пассажирами, хотя должен быть отдельный класс
         [Fact]
         public void ProcessEverything_GodObject_AddPassengerResponsibility()
         {
@@ -185,7 +185,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 13: Покрывает ответственность за багаж в God Object
-        // Проблема: AirportManager управляет багажом, хотя это отдельная сущность
+        //AirportManager управляет багажом, хотя это отдельная сущность
         [Fact]
         public void ProcessEverything_GodObject_ProcessLuggageResponsibility()
         {
@@ -196,7 +196,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 14: Покрывает ответственность за безопасность в God Object
-        // Проблема: AirportManager проверяет безопасность, хотя это отдельная задача
+        //AirportManager проверяет безопасность, хотя это отдельная задача
         [Fact]
         public void ProcessEverything_GodObject_SecurityCheckResponsibility()
         {
@@ -207,7 +207,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 15: Покрывает ответственность за отчёты в God Object
-        // Проблема: AirportManager генерирует отчёты, смешивая UI и бизнес-логику
+        //AirportManager генерирует отчёты, смешивая UI и бизнес-логику
         [Fact]
         public void ProcessEverything_GodObject_GenerateReportResponsibility()
         {
@@ -218,7 +218,7 @@ namespace OOP41Itog.Tests
         }
 
         // ТЕСТ 16: Покрывает проверку взаимодействия через Moq
-        // Проблема: God Object сложно тестировать, поэтому использую интерфейс
+        //God Object сложно тестировать, поэтому использую интерфейс
         [Fact]
         public void FlightService_MockGodObject_IsolatedTesting()
         {

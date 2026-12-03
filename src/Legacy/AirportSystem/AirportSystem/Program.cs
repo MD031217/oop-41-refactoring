@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Linq;
 
 namespace OOP41Itog.Legacy
@@ -10,343 +9,165 @@ namespace OOP41Itog.Legacy
         string ProcessEverything(string operation, string param1, string param2, int param3, double param4);
     }
 
-    // НЕДОСТАТОК 1: God Object (класс который делает всё)
-    // НЕДОСТАТОК 2: Нарушение инкапсуляции (public поля)
-    // НЕДОСТАТОК 3: Одержимость примитивами
-    public class AirportManager : IAirportManager
+    public interface IVehicle
     {
-        public List<string> airports;
-        public List<string> airlines;
-        public List<string> flights;
-        public List<string> passengers;
-        public List<string> crew;
-        public List<string> luggage;
-        public int totalRevenue;
-        public int totalPassengers;
-        public int totalFlights;
-        public bool isOperational;
-        public string currentStatus;
-        public DateTime lastUpdate;
+        string Model { get; set; }
+        int Capacity { get; set; }
+        bool IsValid();
+    }
 
-        public AirportManager()
+    public static class LuggageFeeRules
+    {
+        public const double StandardWeightLimitKg = 23.0;
+        public const double OverweightRatePerKg = 10.0;
+        public const double FragileFee = 50.0;
+        public const double SpecialHandlingFee = 100.0;
+    }
+
+    public static class ValidationRules
+    {
+        public static bool IsValidName(string name)
         {
-            airports = new List<string>();
-            airlines = new List<string>();
-            flights = new List<string>();
-            passengers = new List<string>();
-            crew = new List<string>();
-            luggage = new List<string>();
-            totalRevenue = 0;
-            totalPassengers = 0;
-            totalFlights = 0;
-            isOperational = true;
-            currentStatus = "Active";
-            lastUpdate = DateTime.Now;
+            return !string.IsNullOrEmpty(name) && name.Length > 0;
         }
 
-        // НЕДОСТАТОК 4: Длинный метод - 150+ строк
-        // НЕДОСТАТОК 5: Условная сложность (вложенные if)
-        // НЕДОСТАТОК 6: Магические константы
-        // НЕДОСТАТОК 7: Повторяющийся код
-        // НЕДОСТАТОК 8: Смешение ответственностей
-        public string ProcessEverything(string operation, string param1, string param2, int param3, double param4)
+        public static bool IsValidCode(string code, int minLength = 3)
         {
-            string result = "";
-
-            if (operation == "addAirport")
-            {
-                // Дублирование валидации
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airports.Contains(param1))
-                        {
-                            airports.Add(param1);
-                            result = "Airport added: " + param1;
-                            totalFlights++; // Ошибка: должно быть airports.Count
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airport already exists";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airport code too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airport name";
-                }
-            }
-            else if (operation == "addAirline")
-            {
-                // Дублирование той же валидации
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airlines.Contains(param1))
-                        {
-                            airlines.Add(param1);
-                            result = "Airline added: " + param1;
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airline already exists";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airline code too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airline name";
-                }
-            }
-            else if (operation == "createFlight")
-            {
-                // НЕДОСТАТОК 9: Цепочки сообщений
-                if (param1 != null && param2 != null && param3 > 0)
-                {
-                    string flightId = param1 + "-" + param2 + "-" + param3.ToString();
-                    flights.Add(flightId);
-
-                    // Магические константы
-                    double basePrice = 150.50;
-                    double taxRate = 0.18;
-                    double fuelSurcharge = 45.75;
-                    double serviceFee = 12.00;
-                    double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
-                    totalRevenue += (int)totalPrice;
-                    totalFlights++;
-                    result = "Flight created: " + flightId + ", Price: " + totalPrice.ToString("F2");
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid flight parameters";
-                }
-            }
-            else if (operation == "addPassenger")
-            {
-                if (param1 != null && param2 != null && param3 > 0)
-                {
-                    // НЕДОСТАТОК 10: Нечитаемый код
-                    string p = param1 + "|" + param2 + "|" + param3.ToString();
-                    passengers.Add(p);
-                    totalPassengers++;
-
-                    // Дублирование расчета цены
-                    double basePrice = 150.50;
-                    double taxRate = 0.18;
-                    double fuelSurcharge = 45.75;
-                    double serviceFee = 12.00;
-                    double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
-
-                    // НЕДОСТАТОК 11: Временное поле
-                    string tempTicket = DateTime.Now.Ticks.ToString();
-                    result = "Passenger added: " + param1 + ", Ticket: " + tempTicket;
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid passenger data";
-                }
-            }
-            else if (operation == "processLuggage")
-            {
-                if (param1 != null && param4 > 0)
-                {
-                    // НЕДОСТАТОК 12: Ленивый класс (вложенная логика)
-                    bool isOverweight = param4 > 23.0;
-                    bool isFragile = param2 == "fragile";
-                    bool isSpecial = param2 == "special";
-                    double fee = 0;
-                    if (isOverweight)
-                    {
-                        fee += (param4 - 23.0) * 10.0; // Магическая константа
-                    }
-                    if (isFragile)
-                    {
-                        fee += 50.0; // Магическая константа
-                    }
-                    if (isSpecial)
-                    {
-                        fee += 100.0; // Магическая константа
-                    }
-                    string luggageId = param1 + "-" + luggage.Count.ToString();
-                    luggage.Add(luggageId + ":" + param4.ToString() + ":" + fee.ToString());
-                    result = "Luggage processed: " + luggageId + ", Fee: " + fee.ToString("F2");
-                    lastUpdate = DateTime.Now;
-                }
-                else
-                {
-                    result = "Invalid luggage data";
-                }
-            }
-            else if (operation == "securityCheck")
-            {
-                // НЕДОСТАТОК 13: Большой метод с вложенными циклами
-                bool allClear = true;
-                for (int i = 0; i < passengers.Count; i++)
-                {
-                    string passenger = passengers[i];
-                    string[] parts = passenger.Split('|');
-                    if (parts.Length >= 3)
-                    {
-                        // НЕДОСТАТОК 14: Неэффективный алгоритм
-                        for (int j = 0; j < luggage.Count; j++)
-                        {
-                            string lugg = luggage[j];
-                            if (lugg.StartsWith(parts[0]))
-                            {
-                                // Проверка безопасности (упрощенная)
-                                if (parts[0].Contains("BAD"))
-                                {
-                                    allClear = false;
-                                    result = "Security threat detected!";
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-                if (allClear)
-                {
-                    result = "Security check passed";
-                }
-                lastUpdate = DateTime.Now;
-            }
-            else if (operation == "generateReport")
-            {
-                // НЕДОСТАТОК 15: Смешение UI и бизнес-логики
-                Console.WriteLine("=== AIRPORT REPORT ===");
-                Console.WriteLine("Total Airports: " + airports.Count);
-                Console.WriteLine("Total Airlines: " + airlines.Count);
-                Console.WriteLine("Total Flights: " + totalFlights);
-                Console.WriteLine("Total Passengers: " + totalPassengers);
-                Console.WriteLine("Total Revenue: " + totalRevenue);
-                Console.WriteLine("Last Update: " + lastUpdate);
-                Console.WriteLine("=====================");
-                result = "Report generated";
-            }
-            else
-            {
-                result = "Unknown operation";
-            }
-
-            return result;
+            return !string.IsNullOrEmpty(code) && code.Length >= minLength;
         }
 
-        // НЕДОСТАТОК 16: Дублирование метода (почти идентичный)
-        public string ProcessEverythingV2(string operation, string param1, string param2, int param3, double param4)
+        public static bool IsValidPassport(string passport)
         {
-            // Копия предыдущего метода с небольшими изменениями
-            string result = "";
-            if (operation == "addAirport")
-            {
-                if (param1 != null && param1 != "" && param1.Length > 0)
-                {
-                    if (param1.Length > 3)
-                    {
-                        if (!airports.Contains(param1))
-                        {
-                            airports.Add(param1);
-                            result = "Airport added successfully: " + param1;
-                            lastUpdate = DateTime.Now;
-                        }
-                        else
-                        {
-                            result = "Airport already exists in system";
-                        }
-                    }
-                    else
-                    {
-                        result = "Airport code is too short";
-                    }
-                }
-                else
-                {
-                    result = "Invalid airport name provided";
-                }
-            }
-            //остальные операции скопированы
-            return result;
-        }
-
-        // НЕДОСТАТОК 17: Некорректные наименования
-        public void DoStuff(int x, string y, double z)
-        {
-            if (x > 0)
-            {
-                if (y != null)
-                {
-                    if (z > 0.0)
-                    {
-                        // Какая-то логика
-                        Console.WriteLine("Processing: " + x + ", " + y + ", " + z);
-                    }
-                }
-            }
-        }
-
-        // НЕДОСТАТОК 18: Мертвый код
-        public void UnusedMethod()
-        {
-            int temp = 0;
-            for (int i = 0; i < 100; i++)
-            {
-                temp += i;
-            }
-        }
-
-        // НЕДОСТАТОК 19: Теоретическая общность (ненужная абстракция)
-        public interface IProcessable
-        {
-            void Process();
-            void Validate();
-            void Execute();
-            void Finalize();
-            void Cleanup();
-        }
-
-        public class DummyProcessor : IProcessable
-        {
-            public void Process() { }
-            public void Validate() { }
-            public void Execute() { }
-            public void Finalize() { }
-            public void Cleanup() { }
-        }
-
-        // НЕДОСТАТОК 20: Неправильная обработка исключений
-        public void RiskyOperation()
-        {
-            try
-            {
-                int result = 0;
-            }
-            catch (Exception)
-            {
-                // Пустой catch - проглатываем исключение
-            }
+            return !string.IsNullOrEmpty(passport) && passport.Length >= 6;
         }
     }
 
-    public enum LuggageType
+    public class BookingRequest
     {
-        HandLuggage,
-        CheckedLuggage,
-        SpecialLuggage
+        public string PassengerName { get; set; }
+        public string PassportNumber { get; set; }
+        public string FlightNumber { get; set; }
+        public string SeatClass { get; set; }
+        public int LuggageCount { get; set; }
+        public double TotalWeight { get; set; }
+        public bool HasSpecialNeeds { get; set; }
+        public string ContactEmail { get; set; }
+        public string ContactPhone { get; set; }
     }
 
+    public class FlightSchedule
+    {
+        public DateTime DepartureTime { get; set; }
+        public DateTime ArrivalTime { get; set; }
+        public string Gate { get; set; }
+        public string Terminal { get; set; }
+        public void UpdateDepartureTime(DateTime newTime) { DepartureTime = newTime; }
+        public void UpdateArrivalTime(DateTime newTime) { ArrivalTime = newTime; }
+    }
+
+    public class FlightStatus
+    {
+        public string Status { get; set; }
+        public bool IsDelayed { get; set; }
+        public string DelayReason { get; set; }
+        public int DelayMinutes { get; set; }
+        public void SetStatus(string newStatus) { Status = newStatus; }
+        public void SetDelay(bool isDelayed, string reason, int minutes)
+        {
+            IsDelayed = isDelayed;
+            DelayReason = reason;
+            DelayMinutes = minutes;
+        }
+    }
+
+    public class PassengerManifest
+    {
+        public List<string> Passengers { get; set; } = new List<string>();
+        public List<string> Crew { get; set; } = new List<string>();
+        public int PassengerCount { get; private set; }
+
+        public void AddPassenger(string passenger)
+        {
+            Passengers.Add(passenger);
+            PassengerCount++;
+        }
+
+        public void RemovePassenger(string passenger)
+        {
+            if (Passengers.Remove(passenger))
+                PassengerCount--;
+        }
+        public void AddCrew(string crewMember) { Crew.Add(crewMember); }
+    }
+
+    public class Flight
+    {
+        public string FlightNumber { get; set; }
+        public string Destination { get; set; }
+        public double TotalRevenue { get; set; }
+        public FlightSchedule Schedule { get; set; } = new FlightSchedule();
+        public FlightStatus Status { get; set; } = new FlightStatus();
+        public PassengerManifest Manifest { get; set; } = new PassengerManifest();
+        public DateTime DepartureTime { get => Schedule.DepartureTime; set => Schedule.DepartureTime = value; }
+        public DateTime ArrivalTime { get => Schedule.ArrivalTime; set => Schedule.ArrivalTime = value; }
+        public int PassengerCount => Manifest.PassengerCount;
+        public List<string> Passengers => Manifest.Passengers;
+        public List<string> Crew => Manifest.Crew;
+        public string Gate { get => Schedule.Gate; set => Schedule.Gate = value; }
+        public string Terminal { get => Schedule.Terminal; set => Schedule.Terminal = value; }
+        public bool IsDelayed => Status.IsDelayed;
+        public string DelayReason => Status.DelayReason;
+        public int DelayMinutes => Status.DelayMinutes;
+        public void UpdateDepartureTime(DateTime newTime) => Schedule.UpdateDepartureTime(newTime);
+        public void UpdateArrivalTime(DateTime newTime) => Schedule.UpdateArrivalTime(newTime);
+        public void SetStatus(string newStatus) => Status.SetStatus(newStatus);
+        public void SetDelay(bool isDelayed, string reason, int minutes) => Status.SetDelay(isDelayed, reason, minutes);
+        public void AddPassenger(string passenger) => Manifest.AddPassenger(passenger);
+        public void RemovePassenger(string passenger) => Manifest.RemovePassenger(passenger);
+        public void AddCrew(string crewMember) => Manifest.AddCrew(crewMember);
+        public string GenerateDetailedReport()
+        {
+            string report = "";
+            report += "Flight: " + FlightNumber + "\n";
+            report += "Destination: " + Destination + "\n";
+            report += "Departure: " + Schedule.DepartureTime + "\n";
+            report += "Arrival: " + Schedule.ArrivalTime + "\n";
+            report += "Passengers: " + Manifest.PassengerCount + "\n";
+            report += "Revenue: " + TotalRevenue + "\n";
+            report += "Status: " + Status.Status + "\n";
+            if (Status.IsDelayed)
+                report += "DELAYED: " + Status.DelayReason + " (" + Status.DelayMinutes + " min)\n";
+            report += "Gate: " + Schedule.Gate + "\n";
+            report += "Terminal: " + Schedule.Terminal + "\n";
+            if (Manifest.Passengers != null)
+            {
+                report += "Passenger List:\n";
+                foreach (var p in Manifest.Passengers)
+                    report += "  - " + p + "\n";
+            }
+            return report;
+        }
+    }
+
+    public class PassengerAircraft : IVehicle
+    {
+        public string Model { get; set; }
+        public int Capacity { get; set; }
+        public int SeatCount { get; set; }
+
+        public bool IsValid() => SeatCount > 0 && Capacity > 0 && !string.IsNullOrEmpty(Model);
+    }
+
+    public class CargoAircraft : IVehicle
+    {
+        public string Model { get; set; }
+        public int Capacity { get; set; }
+        public double MaxWeight { get; set; }
+
+        public bool IsValid() => MaxWeight > 0 && Capacity > 0 && !string.IsNullOrEmpty(Model);
+    }
+
+    public enum LuggageType { HandLuggage, CheckedLuggage, SpecialLuggage }
     public abstract class Luggage
     {
         public string OwnerPassport { get; set; }
@@ -361,18 +182,8 @@ namespace OOP41Itog.Legacy
         private const double MAX_WEIGHT = 10.0;
         private const double MAX_SIZE = 55.0;
         public double Size { get; set; }
-        public HandLuggage()
-        {
-            Type = LuggageType.HandLuggage;
-        }
-        public bool IsWithinLimits()
-        {
-            return Weight <= MAX_WEIGHT && Size <= MAX_SIZE;
-        }
-        public override string ToString()
-        {
-            return $"Ручная кладь: {Description}, Вес: {Weight}кг, Размер: {Size}см";
-        }
+        public HandLuggage() { Type = LuggageType.HandLuggage; }
+        public bool IsWithinLimits() => Weight <= MAX_WEIGHT && Size <= MAX_SIZE;
     }
 
     public class CheckedLuggage : Luggage
@@ -380,72 +191,198 @@ namespace OOP41Itog.Legacy
         public bool IsFragile { get; set; }
         public bool NeedsSpecialHandling { get; set; }
         public double HandlingFee { get; set; }
-        public CheckedLuggage()
-        {
-            Type = LuggageType.CheckedLuggage;
-        }
+
+        public CheckedLuggage() { Type = LuggageType.CheckedLuggage; }
+
         public double CalculateFee()
         {
             double fee = HandlingFee;
-            if (IsFragile) fee += 50.0;
-            if (NeedsSpecialHandling) fee += 100.0;
-            if (Weight > 23.0) fee += (Weight - 23.0) * 10.0;
+            if (IsFragile) fee += LuggageFeeRules.FragileFee;
+            if (NeedsSpecialHandling) fee += LuggageFeeRules.SpecialHandlingFee;
+            if (Weight > LuggageFeeRules.StandardWeightLimitKg)
+                fee += (Weight - LuggageFeeRules.StandardWeightLimitKg) * LuggageFeeRules.OverweightRatePerKg;
             return fee;
         }
+    }
 
-        public override string ToString()
+    public class AirportService
+    {
+        public List<string> Airports { get; private set; } = new List<string>();
+        public List<string> Airlines { get; private set; } = new List<string>();
+        public string AddAirport(string code, string name)
         {
-            return $"Регистрируемый багаж: {Description}, Вес: {Weight}кг, Хрупкий: {IsFragile}, Сбор: {CalculateFee()}руб";
+            if (!ValidationRules.IsValidName(code)) return "Invalid airport name";
+            if (!ValidationRules.IsValidCode(code, 4)) return "Airport code too short";
+            if (Airports.Contains(code)) return "Airport already exists";
+            Airports.Add(code);
+            return "Airport added: " + code;
+        }
+
+        public string AddAirline(string code)
+        {
+            if (!ValidationRules.IsValidName(code)) return "Invalid airline name";
+            if (!ValidationRules.IsValidCode(code, 4)) return "Airline code too short";
+            if (Airlines.Contains(code)) return "Airline already exists";
+            Airlines.Add(code);
+            return "Airline added: " + code;
         }
     }
 
-    // НЕДОСТАТОК 21: Параллельные иерархии наследования
-    public abstract class Vehicle
+    public class FlightOperationsService
     {
-        public string Model;
-        public int Capacity;
-    }
-
-    public class PassengerVehicle : Vehicle
-    {
-        public int SeatCount;
-    }
-
-    public class CargoVehicle : Vehicle
-    {
-        public double MaxWeight;
-    }
-
-    public abstract class VehicleValidator
-    {
-        public abstract bool Validate(Vehicle vehicle);
-    }
-
-    public class PassengerVehicleValidator : VehicleValidator
-    {
-        public override bool Validate(Vehicle vehicle)
+        public List<string> Flights { get; private set; } = new List<string>();
+        public int TotalFlights { get; private set; }
+        public int TotalRevenue { get; private set; }
+        public string CreateFlight(string flightNumber, string destination, int capacity)
         {
-            if (vehicle is PassengerVehicle pv)
+            if (!ValidationRules.IsValidName(flightNumber)) return "Invalid flight parameters";
+            if (!ValidationRules.IsValidName(destination)) return "Invalid flight parameters";
+            if (capacity <= 0) return "Invalid flight parameters";
+            string flightId = flightNumber + "-" + destination + "-" + capacity.ToString();
+            Flights.Add(flightId);
+            double basePrice = 150.50;
+            double taxRate = 0.18;
+            double fuelSurcharge = 45.75;
+            double serviceFee = 12.00;
+            double totalPrice = basePrice + (basePrice * taxRate) + fuelSurcharge + serviceFee;
+            TotalRevenue += (int)totalPrice;
+            TotalFlights++;
+            return "Flight created: " + flightId + ", Price: " + totalPrice.ToString("F2");
+        }
+    }
+
+    public class PassengerService
+    {
+        public List<string> Passengers { get; private set; } = new List<string>();
+        public int TotalPassengers { get; private set; }
+        public string AddPassenger(string name, string passport, int flightId)
+        {
+            if (!ValidationRules.IsValidName(name)) return "Invalid passenger data";
+            if (!ValidationRules.IsValidPassport(passport)) return "Invalid passenger data";
+            if (flightId <= 0) return "Invalid passenger data";
+
+            string p = name + "|" + passport + "|" + flightId.ToString();
+            Passengers.Add(p);
+            TotalPassengers++;
+
+            string tempTicket = DateTime.Now.Ticks.ToString();
+            return "Passenger added: " + name + ", Ticket: " + tempTicket;
+        }
+    }
+
+    public class LuggageService
+    {
+        public List<string> Luggage { get; private set; } = new List<string>();
+
+        public string ProcessLuggage(string passengerId, string type, double weight)
+        {
+            if (!ValidationRules.IsValidName(passengerId)) return "Invalid luggage data";
+            if (weight <= 0) return "Invalid luggage data";
+            var luggage = new CheckedLuggage
             {
-                return pv.SeatCount > 0;
-            }
-            return false;
+                Weight = weight,
+                IsFragile = type == "fragile",
+                NeedsSpecialHandling = type == "special",
+                HandlingFee = 0
+            };
+            double fee = luggage.CalculateFee();
+
+            string luggageId = passengerId + "-" + Luggage.Count.ToString();
+            Luggage.Add(luggageId + ":" + weight.ToString() + ":" + fee.ToString());
+            return "Luggage processed: " + luggageId + ", Fee: " + fee.ToString("F2");
         }
     }
 
-    public class CargoVehicleValidator : VehicleValidator
+    public class SecurityService
     {
-        public override bool Validate(Vehicle vehicle)
+        public string PerformSecurityCheck(List<string> passengers, List<string> luggage)
         {
-            if (vehicle is CargoVehicle cv)
+            bool allClear = true;
+            foreach (var passenger in passengers)
             {
-                return cv.MaxWeight > 0;
+                string[] parts = passenger.Split('|');
+                if (parts.Length >= 3 && parts[0].Contains("BAD"))
+                {
+                    allClear = false;
+                    return "Security threat detected!";
+                }
             }
-            return false;
+            return allClear ? "Security check passed" : "";
         }
     }
 
-    // НЕДОСТАТОК 22: Посредник
+    public class ReportService
+    {
+        public string GenerateReport(AirportService airportService, FlightOperationsService flightService,
+                                      PassengerService passengerService, DateTime lastUpdate)
+        {
+            Console.WriteLine("=== AIRPORT REPORT ===");
+            Console.WriteLine("Total Airports: " + airportService.Airports.Count);
+            Console.WriteLine("Total Airlines: " + airportService.Airlines.Count);
+            Console.WriteLine("Total Flights: " + flightService.TotalFlights);
+            Console.WriteLine("Total Passengers: " + passengerService.TotalPassengers);
+            Console.WriteLine("Total Revenue: " + flightService.TotalRevenue);
+            Console.WriteLine("Last Update: " + lastUpdate);
+            Console.WriteLine("=====================");
+            return "Report generated";
+        }
+    }
+
+    public class AirportManager : IAirportManager
+    {
+        private readonly AirportService _airportService = new AirportService();
+        private readonly FlightOperationsService _flightService = new FlightOperationsService();
+        private readonly PassengerService _passengerService = new PassengerService();
+        private readonly LuggageService _luggageService = new LuggageService();
+        private readonly SecurityService _securityService = new SecurityService();
+        private readonly ReportService _reportService = new ReportService();
+        public List<string> airports => _airportService.Airports;
+        public List<string> airlines => _airportService.Airlines;
+        public List<string> flights => _flightService.Flights;
+        public List<string> passengers => _passengerService.Passengers;
+        public List<string> luggage => _luggageService.Luggage;
+        public int totalRevenue => _flightService.TotalRevenue;
+        public int totalPassengers => _passengerService.TotalPassengers;
+        public int totalFlights => _flightService.TotalFlights;
+        public bool isOperational = true;
+        public string currentStatus = "Active";
+        public DateTime lastUpdate = DateTime.Now;
+        public AirportManager() { }
+        public string ProcessEverything(string operation, string param1, string param2, int param3, double param4)
+        {
+            string result;
+            switch (operation)
+            {
+                case "addAirport":
+                    result = _airportService.AddAirport(param1, param2);
+                    break;
+                case "addAirline":
+                    result = _airportService.AddAirline(param1);
+                    break;
+                case "createFlight":
+                    result = _flightService.CreateFlight(param1, param2, param3);
+                    break;
+                case "addPassenger":
+                    result = _passengerService.AddPassenger(param1, param2, param3);
+                    break;
+                case "processLuggage":
+                    result = _luggageService.ProcessLuggage(param1, param2, param4);
+                    break;
+                case "securityCheck":
+                    result = _securityService.PerformSecurityCheck(passengers, luggage);
+                    break;
+                case "generateReport":
+                    result = _reportService.GenerateReport(_airportService, _flightService, _passengerService, lastUpdate);
+                    break;
+                default:
+                    result = "Unknown operation";
+                    break;
+            }
+            lastUpdate = DateTime.Now;
+            return result;
+        }
+    }
+
     public class FlightService
     {
         private readonly IAirportManager _manager;
@@ -457,146 +394,59 @@ namespace OOP41Itog.Legacy
 
         public string AddFlight(string flightNumber, string destination, int capacity)
         {
+            if (string.IsNullOrEmpty(flightNumber))
+                return "Ошибка: номер рейса не может быть пустым";
+            if (string.IsNullOrEmpty(destination))
+                return "Ошибка: направление не может быть пустым";
+            if (capacity <= 0)
+                return "Ошибка: вместимость должна быть больше нуля";
+            if (capacity > 500)
+                return "Ошибка: вместимость не может превышать 500 пассажиров";
+
             return _manager.ProcessEverything("createFlight", flightNumber, destination, capacity, 0);
         }
 
         public string AddPassenger(string name, string passport, int flightId)
         {
+            if (string.IsNullOrEmpty(name))
+                return "Ошибка: имя пассажира не может быть пустым";
+            if (string.IsNullOrEmpty(passport))
+                return "Ошибка: номер паспорта не может быть пустым";
+            if (passport.Length < 6)
+                return "Ошибка: номер паспорта должен содержать минимум 6 символов";
+            if (flightId <= 0)
+                return "Ошибка: идентификатор рейса должен быть положительным";
+
             return _manager.ProcessEverything("addPassenger", name, passport, flightId, 0);
         }
     }
 
-    // НЕДОСТАТОК 23: Расходящиеся модификации
-    public class Flight
-    {
-        public string FlightNumber;
-        public string Destination;
-        public DateTime DepartureTime;
-        public DateTime ArrivalTime;
-        public int PassengerCount;
-        public double TotalRevenue;
-        public string Status;
-        public bool IsDelayed;
-        public string DelayReason;
-        public int DelayMinutes;
-        public string Gate;
-        public string Terminal;
-        public List<string> Crew;
-        public List<string> Passengers;
-        public void UpdateDepartureTime(DateTime newTime)
-        {
-            DepartureTime = newTime;
-        }
-
-        public void UpdateArrivalTime(DateTime newTime)
-        {
-            ArrivalTime = newTime;
-        }
-
-        public void SetStatus(string newStatus)
-        {
-            Status = newStatus;
-        }
-
-        public void SetDelay(bool isDelayed, string reason, int minutes)
-        {
-            IsDelayed = isDelayed;
-            DelayReason = reason;
-            DelayMinutes = minutes;
-        }
-
-        public void AddPassenger(string passenger)
-        {
-            if (Passengers == null) Passengers = new List<string>();
-            Passengers.Add(passenger);
-            PassengerCount++;
-        }
-
-        public void RemovePassenger(string passenger)
-        {
-            if (Passengers != null && Passengers.Contains(passenger))
-            {
-                Passengers.Remove(passenger);
-                PassengerCount--;
-            }
-        }
-
-        public void AddCrew(string crewMember)
-        {
-            if (Crew == null) Crew = new List<string>();
-            Crew.Add(crewMember);
-        }
-    }
-
-    // НЕДОСТАТОК 24: Завистливые функции
-    public class FlightReporter
-    {
-        public string GenerateDetailedReport(Flight flight)
-        {
-            // Класс знает слишком много о внутренностях Flight
-            string report = "";
-            report += "Flight: " + flight.FlightNumber + "\n";
-            report += "Destination: " + flight.Destination + "\n";
-            report += "Departure: " + flight.DepartureTime + "\n";
-            report += "Arrival: " + flight.ArrivalTime + "\n";
-            report += "Passengers: " + flight.PassengerCount + "\n";
-            report += "Revenue: " + flight.TotalRevenue + "\n";
-            report += "Status: " + flight.Status + "\n";
-            if (flight.IsDelayed)
-            {
-                report += "DELAYED: " + flight.DelayReason + " (" + flight.DelayMinutes + " min)\n";
-            }
-            report += "Gate: " + flight.Gate + "\n";
-            report += "Terminal: " + flight.Terminal + "\n";
-            if (flight.Passengers != null)
-            {
-                report += "Passenger List:\n";
-                foreach (var p in flight.Passengers)
-                {
-                    report += "  - " + p + "\n";
-                }
-            }
-            return report;
-        }
-    }
-
-    // НЕДОСТАТОК 25: Группы данных
     public class BookingSystem
     {
-        // Одна и та же группа параметров передается везде
-        public bool CreateBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool CreateBooking(BookingRequest request)
         {
-            // Валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking created for: " + passengerName);
+            if (!ValidationRules.IsValidName(request.PassengerName)) return false;
+            if (!ValidationRules.IsValidPassport(request.PassportNumber)) return false;
+            if (!ValidationRules.IsValidCode(request.FlightNumber)) return false;
+            Console.WriteLine("Booking created for: " + request.PassengerName);
             return true;
         }
 
-        public bool UpdateBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool UpdateBooking(BookingRequest request)
         {
-            // Та же валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking updated for: " + passengerName);
+            if (!ValidationRules.IsValidName(request.PassengerName)) return false;
+            if (!ValidationRules.IsValidPassport(request.PassportNumber)) return false;
+            if (!ValidationRules.IsValidCode(request.FlightNumber)) return false;
+            Console.WriteLine("Booking updated for: " + request.PassengerName);
             return true;
         }
 
-        public bool CancelBooking(string passengerName, string passportNumber, string flightNumber,
-                                   string seatClass, int luggageCount, double totalWeight,
-                                   bool hasSpecialNeeds, string contactEmail, string contactPhone)
+        public bool CancelBooking(BookingRequest request)
         {
-            // Та же валидация
-            if (string.IsNullOrEmpty(passengerName)) return false;
-            if (string.IsNullOrEmpty(passportNumber)) return false;
-            if (string.IsNullOrEmpty(flightNumber)) return false;
-            Console.WriteLine("Booking cancelled for: " + passengerName);
+            if (!ValidationRules.IsValidName(request.PassengerName)) return false;
+            if (!ValidationRules.IsValidPassport(request.PassportNumber)) return false;
+            if (!ValidationRules.IsValidCode(request.FlightNumber)) return false;
+            Console.WriteLine("Booking cancelled for: " + request.PassengerName);
             return true;
         }
     }
@@ -605,10 +455,12 @@ namespace OOP41Itog.Legacy
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("Система управления аэропортом\n");
+            Console.WriteLine("Система управления аэропортом (после рефакторинга)\n");
+
             var manager = new AirportManager();
             manager.ProcessEverything("addAirport", "SVOO", "Sheremetyevo", 0, 0);
             manager.ProcessEverything("createFlight", "SU100", "Istanbul", 180, 0);
+
             Console.WriteLine("\nНажмите любую клавишу для выхода...");
             Console.ReadKey();
         }

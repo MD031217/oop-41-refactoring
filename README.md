@@ -33,9 +33,10 @@
 
 ## Диаграммы классов
 
-Диаграмма "БЫЛО" (до рефакторинга) доступна в папке `docs/`:
-- [PlantUML исходник](docs/DIAGRAMS.md)
-- [PNG изображение](docs/diagram_before.png)
+Диаграмма "БЫЛО" (до рефакторинга):
+
+<img width="3196" height="4066" alt="UML_main" src="https://github.com/user-attachments/assets/556fc282-92be-4bb4-8817-959ff580eaba" />
+
 
 ---
 
